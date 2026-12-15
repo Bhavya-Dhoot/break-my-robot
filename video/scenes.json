@@ -1,0 +1,27 @@
+{"bpm": 100, "snap": 2,
+ "scenes": [
+  {"id": "hook", "lead": 0.5, "lines": [
+     {"text": "This robot arm controller is built for Q N X eight. And anyone with the link can attack it.", "cap": "This robot arm controller is built for QNX 8.0. And anyone with the link can attack it."}]},
+  {"id": "why", "lines": [
+     "Robot arms are getting AI planners. Big, fast-changing, untrusted code.",
+     "The motors can't depend on it."]},
+  {"id": "ladder", "lines": [
+     "So the same one-kilohertz control loop runs twice.",
+     {"text": "The safety loop at fifo priority sixty. Its twin at default priority ten.", "cap": "The safety loop at SCHED_FIFO priority 60. Its twin at default priority 10."}]},
+  {"id": "flood", "min": 12, "lines": [
+     "Now flood every core at priority thirty.",
+     "The safety loop keeps running. It sees the planner's heartbeat die, and brings its arm to a controlled stop.",
+     "The twin is starved. Its motors coast on the last command, unsupervised."]},
+  {"id": "kill", "lines": [
+     "Kill the AI outright. The supervisor restarts it in microseconds, before the safety gate even has to act."]},
+  {"id": "freeze", "lines": [
+     "Freeze it, and the stale heartbeat brings both arms to a safe stop."]},
+  {"id": "poison", "lines": [
+     "Feed it hallucinated joint targets. The deterministic gate rejects them. The AI never touches the motors."]},
+  {"id": "code", "lines": [
+     {"text": "Under the hood, it's real Q N X. A timer pulse wakes the loop through Message Receive Pulse, timed with Clock Cycles.", "cap": "Under the hood, it's real QNX. A timer pulse wakes the loop through MsgReceivePulse, timed with ClockCycles."},
+     {"text": "Commands travel over name attach and Message Send. A supervisor restarts anything that dies, with posix spawn.", "cap": "Commands travel over name_attach and MsgSend. A supervisor restarts anything that dies, with posix_spawn."},
+     {"text": "Setpoints go through a lock-free seek-lock, because message passing would hand the planner's low priority to the loop.", "cap": "Setpoints go through a lock-free seqlock, because message passing would hand the planner's low priority to the loop."}]},
+  {"id": "score", "lines": ["Same binary. Same CPU. Only the priority differs."]},
+  {"id": "end", "hold": 3.5, "lines": ["Break My Robot. Try to break it yourself. The link is below."]}
+ ]}
