@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Break My Robot · video</title>
+<style>
+  :root{--bg:#0d1014;--panel:#151a21;--line:#252d38;--text:#e6ebf1;--mute:#8b97a7;--ok:#3ccf91;--warn:#f5b84b;--bad:#ff5d5d;--accent:#5fb3ff;
+        --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  html,body{margin:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #cam iframe{border:0;display:block;background:var(--bg)}
+  .layer{position:absolute;inset:0;pointer-events:none}
+  #vig{background:radial-gradient(ellipse at 50% 45%,rgba(13,16,20,0) 55%,rgba(13,16,20,.85) 100%)}
+  #dim{background:var(--bg)}
+  #dip{background:#07090c;opacity:0}
+
+  /* hook */
+  #hook{display:flex;flex-direction:column;justify-content:flex-start;padding:110px 120px}
+  #hook .k{font:700 26px var(--mono);color:var(--bad);letter-spacing:3px}
+  #hook h1{font-size:104px;line-height:1.02;margin:18px 0 0;font-weight:850;max-width:1300px;text-shadow:0 6px 40px rgba(0,0,0,.8)}
+  #hook h1 b{color:var(--bad)}
+  #hookbg{background:linear-gradient(90deg,rgba(13,16,20,.94) 0%,rgba(13,16,20,.82) 48%,rgba(13,16,20,0) 75%)}
+
+  /* chips */
+  .chip{position:absolute;font:700 22px var(--mono);padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(21,26,33,.92);white-space:nowrap}
+  #plat{right:44px;top:36px;font-size:18px;color:var(--warn);border-color:#5a4520;background:rgba(38,29,12,.92)}
+  #atk{left:60px;top:40px;font-size:26px;color:#ffd6d6;border-color:#5a2323;background:rgba(42,15,15,.94);padding:12px 22px}
+  #atk span{color:var(--bad);margin-right:12px}
+
+  /* why */
+  #why .box{position:absolute;border-radius:18px;border:2px solid var(--line);background:rgba(21,26,33,.96);font-weight:750;font-size:40px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  #why .box small{font:500 20px var(--mono);color:var(--mute);margin-top:8px}
+  #stamp{position:absolute;font:900 64px var(--mono);color:var(--bad);border:6px solid var(--bad);padding:6px 26px;border-radius:12px;transform-origin:center;letter-spacing:4px;background:rgba(13,16,20,.6)}
+  #why svg{position:absolute;left:0;top:0}
+
+  /* ladder */
+  #ladder .rung{position:absolute;left:520px;width:880px;height:96px;border-top:3px solid var(--line);display:flex;align-items:center}
+  #ladder .rung .p{font:800 58px var(--mono);width:150px;color:var(--mute)}
+  #ladder .rung .n{font-size:30px;font-weight:650}
+  #ladder .rung .n small{display:block;font:20px var(--mono);color:var(--mute);font-weight:400}
+  #ladder .blk{position:absolute;width:330px;height:76px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 28px var(--mono);color:#0d1014}
+  #ladder h2{position:absolute;left:520px;top:92px;margin:0;font-size:46px;font-weight:800}
+  #ladder h2 span{color:var(--mute);font-weight:500;font-size:30px;margin-left:16px}
+
+  /* highlight ring */
+  #ring{position:absolute;border:4px solid var(--ok);border-radius:10px;box-shadow:0 0 0 9999px rgba(7,9,12,.45),0 0 30px rgba(60,207,145,.6);opacity:0}
+
+  /* code */
+  #code{background:radial-gradient(ellipse at 30% 20%,#141a22 0%,#0b0e12 70%)}
+  #code .hd{position:absolute;left:110px;top:70px;font:700 26px var(--mono);color:var(--accent);letter-spacing:2px}
+  .pane{position:absolute;background:#0f1318;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .pane .fn{font:600 20px var(--mono);color:var(--mute);padding:14px 22px;border-bottom:1px solid var(--line);background:#121820}
+  .pane .fn b{color:var(--text)}
+  .pane pre{margin:0;padding:18px 22px;font:24px/1.5 var(--mono);color:#c9d3df;white-space:pre}
+  .pane pre .ln{color:#3d4857;display:inline-block;width:50px}
+  .pane pre .api{color:#0d1014;background:var(--ok);border-radius:4px;padding:0 3px;margin:0 -3px}
+  .pane pre .api.off{color:var(--ok);background:transparent}
+  .pane pre .cm{color:#6a7686}
+  .pane pre .cur{display:inline-block;width:12px;height:26px;background:var(--accent);vertical-align:-5px}
+
+  /* score */
+  #score{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+  #score .row{display:flex;gap:70px}
+  #score .col{width:640px;border:2px solid var(--line);border-radius:22px;padding:34px 40px;background:var(--panel)}
+  #score .col .t{font-size:32px;font-weight:800}
+  #score .col .t small{display:block;font:22px var(--mono);color:var(--mute);font-weight:400;margin-top:4px}
+  #score .col .v{font:800 150px/1.05 var(--mono);margin-top:18px}
+  #score .col .u{font-size:26px;color:var(--mute)}
+  #score .note{margin-top:46px;font:24px var(--mono);color:var(--mute)}
+  #score .note b{color:var(--warn);font-weight:600}
+  #score h2{font-size:58px;margin:0 0 50px;font-weight:850}
+
+  /* end */
+  #end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--bg)}
+  #end h1{font-size:150px;margin:0;font-weight:900;letter-spacing:2px}
+  #end h1 span{color:var(--bad)}
+  #end .tag{font-size:44px;margin-top:14px;font-weight:650}
+  #end .links{margin-top:54px;font:600 34px/1.7 var(--mono);color:var(--accent)}
+  #end .meta{margin-top:40px;font:22px var(--mono);color:var(--mute)}
+  #end .lim{margin-top:10px;font:20px var(--mono);color:#6a7686}
+
+  /* captions */
+  #cap{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center}
+  #cap span{max-width:1560px;text-align:center;font-size:36px;line-height:1.3;font-weight:600;background:rgba(7,9,12,.82);padding:10px 26px;border-radius:12px;color:#f2f5f8}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cam"><iframe id="dash" scrolling="no"></iframe></div>
+  <div class="layer" id="vig"></div>
+  <div class="layer" id="dim" style="opacity:0"></div>
+  <div class="layer" id="ringl"><div id="ring"></div></div>
+
+  <div class="layer" id="hookbg" style="opacity:0"></div>
+  <div class="layer" id="hook" style="opacity:0">
+    <div class="k">BREAK MY ROBOT · QNX 8.0</div>
+    <h1>Attack a robot arm<br>from <b>your phone.</b></h1>
+  </div>
+
+  <div class="layer" id="why" style="opacity:0">
+    <svg width="1920" height="1080"><g id="wire" fill="none" stroke-width="6" stroke-linecap="round"></g></svg>
+    <div class="box" id="bP" style="left:150px;top:300px;width:420px;height:200px">AI planner<small>big · fast-changing</small></div>
+    <div class="box" id="bG" style="left:750px;top:620px;width:420px;height:200px;border-color:#235a43">Safety gate<small>deterministic · every 1 ms</small></div>
+    <div class="box" id="bM" style="left:1350px;top:300px;width:420px;height:200px">Motors<small>3-joint arm</small></div>
+    <div id="stamp" style="left:190px;top:200px">UNTRUSTED</div>
+  </div>
+
+  <div class="layer" id="ladder" style="opacity:0">
+    <h2>Priority<span>higher always runs first</span></h2>
+  </div>
+
+  <div class="layer" id="code" style="opacity:0"><div class="hd">UNDER THE HOOD · REAL QNX 8.0 APIS</div><div id="panes"></div></div>
+
+  <div class="layer" id="score" style="opacity:0">
+    <h2>Missed 1 ms deadlines during the CPU floods</h2>
+    <div class="row">
+      <div class="col" style="border-color:#235a43"><div class="t">QNX safety loop<small>SCHED_FIFO 60</small></div><div class="v" id="sS" style="color:var(--ok)">0</div><div class="u">missed</div></div>
+      <div class="col" style="border-color:#5a2323"><div class="t">Twin<small>same binary · default priority 10</small></div><div class="v" id="sT" style="color:var(--bad)">0</div><div class="u">missed</div></div>
+    </div>
+    <div class="note">recorded on: <b id="sP"></b></div>
+  </div>
+
+  <div class="layer" id="end" style="opacity:0">
+    <h1>BREAK MY <span>ROBOT</span></h1>
+    <div class="tag">Try to break it yourself.</div>
+    <div class="links">bhavya-dhoot.github.io/break-my-robot<br>github.com/Bhavya-Dhoot/break-my-robot</div>
+    <div class="meta">QNX Global Hackathon 2026 · Robotics &amp; Medical · MIT licensed</div>
+    <div class="lim">Simulated arm on a virtual CPU. The numbers show relative behaviour, not a QNX benchmark.</div>
+  </div>
+
+  <div class="chip" id="plat" style="opacity:0"></div>
+  <div class="chip" id="atk" style="opacity:0"></div>
+  <div class="layer" id="dip"></div>
+  <div id="cap"><span id="capt" style="opacity:0"></span></div>
+</div>
+
+<script src="layout.js"></script>
+<script type="module">
+// Every frame is a pure function of t. The dashboard is the real docs/index.html, fed docs/replay.json.
+let _ready; window.ready = new Promise(r => _ready = r);
+const LAY = window.LAYOUT, SC = LAY.scenes, DUR = LAY.dur;
+window.DURATION = DUR;
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = u => (u = clamp(u), u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2);
+const out = u => 1 - Math.pow(1 - clamp(u), 3);
+const vis = (t, a, b, fi = .35, fo = .35) => Math.min(clamp((t - a)/fi), clamp((b - t)/fo));
+const S = id => SC[id];
+
+// ---------- load the real dashboard ----------
+const [html, replay, ctl, sup, pln] = await Promise.all([
+  fetch("../docs/index.html").then(r => r.text()),
+  fetch("../docs/replay.json").then(r => r.json()),
+  fetch("../src/control.c").then(r => r.text()),
+  fetch("../src/supervisor.c").then(r => r.text()),
+  fetch("../src/planner.c").then(r => r.text()),
+]);
+window.__REPLAY = replay;
+const BOOT = /requestAnimationFrame\(animate\);\s*if \(FORCE_REPLAY\) startReplay\(\); else poll\(\);/;
+if (!BOOT.test(html)) throw new Error("dashboard boot line changed");
+const doc = html
+  .replace("<head>", '<head><script>window.__REPLAY=parent.__REPLAY<\/script><style>*{transition:none!important;animation:none!important}#toast{display:none}html,body{overflow:hidden}</style>')
+  .replace(BOOT, 'mode="replay"; replay=window.__REPLAY; setBadge(); $("#bar").style.display="block"; window.__bmr={render,drawArm,hist};');
+const ifr = $("#dash");
+ifr.style.width = "1220px"; ifr.style.height = "1600px";
+await new Promise(res => { ifr.onload = res; ifr.srcdoc = doc; });
+const W = ifr.contentWindow, D = ifr.contentDocument, B = W.__bmr;
+const F = replay.frames, T0 = F[0].t;
+
+// ---------- replay at replay-time rt ----------
+let lastIdx = -2;
+function idxAt(rt){ let lo = 0, hi = F.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (F[m].t - T0 <= rt) lo = m; else hi = m - 1; } return lo; }
+function showReplay(rt){
+  rt = clamp(rt, 0, F[F.length-1].t - T0);
+  const i = idxAt(rt);
+  if (i !== lastIdx){
+    B.hist.safety.length = 0; B.hist.twin.length = 0;
+    for (let k = Math.max(0, i - 99); k <= i; k++) B.render(F[k].s);
+    D.querySelector("#bar i").style.width = (100*i/(F.length-1)).toFixed(1) + "%";
+    lastIdx = i;
+  }
+  const j = Math.min(i + 1, F.length - 1), a = j > i ? clamp((rt - (F[i].t - T0)) / (F[j].t - F[i].t)) : 0;
+  for (const r of ["safety", "twin"]){
+    const s0 = F[i].s[r], s1 = F[j].s[r]; if (!s0) continue;
+    const q = s0.pos.map((v, k) => v + ((s1 ? s1.pos[k] : v) - v) * a);
+    const starved = D.querySelector(`#c-${r} .mode`).textContent === "STARVED";
+    B.drawArm(r, q, starved ? null : s0.target, r === "safety" ? "#3ccf91" : (starved ? "#ff5d5d" : "#5fb3ff"), starved);
+  }
+}
+
+// ---------- camera ----------
+const rectOf = sel => { const e = D.querySelector(sel).getBoundingClientRect(); return {x: e.left, y: e.top, w: e.width, h: e.height}; };
+const union = (...rs) => { const x = Math.min(...rs.map(r => r.x)), y = Math.min(...rs.map(r => r.y));
+  return {x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y}; };
+const R = {
+  wide: rectOf(".wrap"), arms: rectOf(".arms"), safety: rectOf("#c-safety"), twin: rectOf("#c-twin"),
+  planner: rectOf(".row .card:first-child"), log: rectOf(".row .card:last-child"), row: rectOf(".row"),
+};
+R.sStats = union(rectOf("#c-safety .stats"), rectOf("#c-safety h2"));
+R.armsRow = union(R.arms, R.row);
+R.top = union(rectOf("header"), R.arms);
+function view(r, fill = .9, cy = 520){ const s = Math.min(fill*1920/r.w, .8*1080/r.h); return {s, cx: r.x + r.w/2, cy: r.y + r.h/2, sy: cy}; }
+function lerpV(a, b, u){ const s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s))*u);
+  return {s, cx: a.cx + (b.cx - a.cx)*u, cy: a.cy + (b.cy - a.cy)*u, sy: a.sy + (b.sy - a.sy)*u}; }
+// per scene: [time, view] keys; eased between, a slow push on top
+const CAM = {
+  hook:   [[0, view(R.top, .95)], [5.6, view(R.twin, .62, 560)]],
+  why:    [[7.2, view(R.planner, .5, 600)], [15.6, view(R.planner, .56, 600)]],
+  ladder: [[15.6, view(R.wide, .9)], [26.4, view(R.wide, .95)]],
+  flood:  [[26.4, view(R.arms, .92)], [29.4, view(R.safety, .66)], [33.39, view(R.sStats, .7)],
+           [33.4, view(R.arms, .92)], [36.6, view(R.twin, .66)], [43.2, view(R.twin, .72)]],
+  kill:   [[43.2, view(R.row, .96)], [46, view(R.log, .78)], [52.8, view(R.log, .82)]],
+  freeze: [[52.8, view(R.arms, .9)], [57.6, view(R.arms, .97)]],
+  poison: [[57.6, view(R.armsRow, .9)], [61, view(R.arms, .95)], [66, view(R.arms, 1)]],
+  end:    [[97.2, view(R.wide, .9)], [105.6, view(R.wide, .95)]],
+};
+function camAt(id, t){ const k = CAM[id] || CAM.end; if (t <= k[0][0]) return k[0][1];
+  for (let n = 0; n < k.length - 1; n++) if (t <= k[n+1][0]) return lerpV(k[n][1], k[n+1][1], ease((t - k[n][0])/(k[n+1][0] - k[n][0])));
+  return k[k.length-1][1]; }
+let camNow = null;
+function applyCam(v, drift){ const s = v.s*(1 + drift); camNow = {s, tx: 960 - v.cx*s, ty: v.sy - v.cy*s};
+  $("#cam").style.transform = `translate(${camNow.tx}px,${camNow.ty}px) scale(${s})`; }
+const toScreen = r => ({x: r.x*camNow.s + camNow.tx, y: r.y*camNow.s + camNow.ty, w: r.w*camNow.s, h: r.h*camNow.s});
+
+// ---------- replay time per scene (1x speed throughout, except the dimmed ladder backdrop) ----------
+function replayAt(id, t){
+  switch (id){
+    case "hook":   return 41.6 + t;
+    case "why":    return 47.4 + (t - 7.2);
+    case "ladder": return 27.5 + (t - 15.6)*.55;
+    case "flood":  return t < 33.4 ? 5.2 + (t - 26.4) : 41.4 + (t - 33.4);
+    case "kill":   return 15.0 + (t - 43.2);
+    case "freeze": return 23.4 + (t - 52.8);
+    case "poison": return 33.2 + (t - 57.6);
+    case "end":    return 48 + (t - 97.2)*.5;
+  }
+  return null;
+}
+
+// ---------- why: wires ----------
+const PATH = (x1, y1, x2, y2) => `M${x1} ${y1} L${x2} ${y2}`;
+let g0dash = "";
+function why(t){
+  const L = $("#why"); L.style.opacity = vis(t, 7.5, 15.6, .4, .3);
+  L.style.transform = `scale(${1 + .08*clamp((t - 7.2)/8.4)})`;
+  g0dash = `stroke-dasharray="22 14" stroke-dashoffset="${-t*90}"`;
+  const st = $("#stamp"), u = clamp((t - 8.9)/.22);
+  st.style.opacity = u > 0 ? 1 : 0; st.style.transform = `rotate(-8deg) scale(${1.9 - .9*out(u)})`;
+  const cut = clamp((t - 13.6)/.3), via = clamp((t - 14.0)/.7);
+  const g = $("#wire");
+  const pm = `<path d="${PATH(570, 400, 570 + (1350-570)*clamp((t-10)/1), 400)}" stroke="${cut ? "#5a2323" : "#8b97a7"}" ${g0dash}/>`;
+  const x = cut ? `<g stroke="#ff5d5d" stroke-width="10" opacity="${cut}"><path d="M925 355 L1015 445"/><path d="M1015 355 L925 445"/></g>` : "";
+  const v1 = via ? `<path d="${PATH(360, 500, 360, 500 + 220*clamp(via*2))}" stroke="#3ccf91" ${g0dash}/>` + `<path d="M360 720 L${360 + 390*clamp(via*2 - .2)} 720" stroke="#3ccf91" ${g0dash}/>` : "";
+  const v2 = via > .5 ? `<path d="M1170 720 L${1170 + 390*clamp(via*2 - 1)} 720 L${1170 + 390*clamp(via*2 - 1)} ${720 - 220*clamp(via*2 - 1.4)}" stroke="#3ccf91" ${g0dash}/>` : "";
+  g.innerHTML = pm + x + v1 + v2;
+}
+
+// ---------- ladder ----------
+const RUNGS = [[60, "Safety loop", "control safety · SCHED_FIFO", "var(--ok)"], [50, "Supervisor", "restarts what dies", "var(--text)"],
+  [40, "Web API", "the attack buttons", "var(--text)"], [30, "CPU flood", "one busy thread per core", "var(--bad)"],
+  [10, "Twin + AI planner", "default priority", "var(--accent)"]];
+const lad = $("#ladder");
+RUNGS.forEach((r, i) => { const d = document.createElement("div"); d.className = "rung"; d.style.top = (200 + i*128) + "px";
+  d.innerHTML = `<div class="p" style="color:${r[3]}">${r[0]}</div><div class="n">${r[1]}<small>${r[2]}</small></div>`; lad.append(d); });
+const bS = document.createElement("div"), bT = document.createElement("div");
+bS.className = bT.className = "blk"; bS.style.background = "var(--ok)"; bT.style.background = "var(--accent)";
+bS.textContent = bT.textContent = "1 kHz loop"; lad.append(bS, bT);
+function ladder(t){
+  lad.style.opacity = vis(t, 15.6, 26.4, .45, .35);
+  lad.style.transform = `scale(${1 + .12*clamp((t - 15.6)/10.8)})`; lad.style.transformOrigin = "45% 50%";
+  [...lad.querySelectorAll(".rung")].forEach((d, i) => { const u = out((t - 16.0 - i*.35)/.45); d.style.opacity = u; d.style.transform = `translateX(${(1-u)*-60}px)`; });
+  const drop = (el, t0, y) => { const u = clamp((t - t0)/.5), e = u < 1 ? u*u : 1, b = u >= 1 ? Math.sin(clamp((t - t0 - .5)/.25)*Math.PI)*-8 : 0;
+    el.style.opacity = u > 0 ? 1 : 0; el.style.left = "1040px"; el.style.top = (y - 500*(1 - e) + b) + "px"; };
+  drop(bS, 20.3, 210); drop(bT, 22.9, 722);
+  for (const [el, c] of [[bS, "60,207,145"], [bT, "95,179,255"]]) el.style.background = `repeating-linear-gradient(90deg, rgb(${c}) 0 22px, rgba(${c},.78) 22px 44px) ${(t*120).toFixed(1)}px 0 / 44px 100%`;
+}
+
+// ---------- code ----------
+const lines = (src, a, b) => src.split("\n").slice(a - 1, b).map((l, i) => [a + i, l]);
+const PANES = [
+  {t0: 66.0, t1: 75.1, panes: [{f: "src/control.c", ls: lines(ctl, 96, 109), x: 110, y: 150, w: 1180}],
+   api: ["MsgReceivePulse", "ClockCycles", "_pulse"]},
+  {t0: 75.1, t1: 83.6, panes: [{f: "src/supervisor.c", ls: lines(sup, 173, 183), x: 110, y: 140, w: 1700, small: 1},
+                               {f: "src/supervisor.c", ls: lines(sup, 71, 79), x: 560, y: 600, w: 1250, small: 1}],
+   api: ["name_attach", "MsgReceive", "MsgReply", "posix_spawn"]},
+  {t0: 83.6, t1: 92.4, panes: [{f: "src/planner.c  (writer, priority 10)", ls: lines(pln, 68, 73), x: 110, y: 140, w: 1100, small: 1},
+                               {f: "src/control.c  (reader, FIFO 60, never blocks)", ls: lines(ctl, 139, 148), x: 560, y: 450, w: 1240, small: 1}],
+   api: ["seq", "__sync_synchronize"]},
+];
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function codeHtml(ls, nChars, api, hl){
+  let left = nChars, outp = "";
+  for (const [n, l] of ls){
+    if (left <= 0) break;
+    const vis = l.slice(0, left); left -= l.length + 1;
+    let h = esc(vis);
+    const ci = h.indexOf("/*"); let cm = ""; if (ci >= 0){ cm = h.slice(ci); h = h.slice(0, ci); }
+    const ci2 = h.indexOf("//"); if (ci2 >= 0){ cm = h.slice(ci2) + cm; h = h.slice(0, ci2); }
+    for (const a of api) h = h.replace(new RegExp(`\\b${a.replace(/[_]/g, "_")}\\b`, "g"), `<span class="api${hl ? "" : " off"}">${a}</span>`);
+    outp += `<span class="ln">${n}</span>${h}${cm ? `<span class="cm">${cm}</span>` : ""}` + (left <= 0 ? '<span class="cur"></span>' : "") + "\n";
+  }
+  return outp;
+}
+const panesEl = $("#panes");
+function code(t){
+  $("#code").style.opacity = vis(t, 66.0, 92.4, .4, .3);
+  panesEl.innerHTML = "";
+  const P0 = PANES.find(P => t >= P.t0 && t < P.t1) || PANES[0];
+  panesEl.style.transform = `scale(${1 + .06*clamp((t - P0.t0)/(P0.t1 - P0.t0))}) translateX(${-30*clamp((t - P0.t0)/(P0.t1 - P0.t0))}px)`; panesEl.style.transformOrigin = "40% 40%";
+  for (const P of PANES){
+    if (t < P.t0 - .05 || t > P.t1 + .05) continue;
+    const o = vis(t, P.t0, P.t1, .3, .3);
+    P.panes.forEach((p, k) => {
+      const total = p.ls.reduce((a, [, l]) => a + l.length + 1, 0);
+      const ts = P.t0 + .3 + k*1.4, n = Math.floor(total*clamp((t - ts)/2.2));
+      const hl = t > ts + 2.6;
+      const d = document.createElement("div"); d.className = "pane";
+      const push = 1 + .025*clamp((t - P.t0)/(P.t1 - P.t0));
+      Object.assign(d.style, {left: p.x + "px", top: p.y + "px", width: p.w + "px", opacity: o*(t >= ts - .2 ? 1 : 0),
+        transform: `translateY(${(1 - out((t - ts + .2)/.4))*30}px) scale(${push})`, transformOrigin: "50% 0"});
+      d.innerHTML = `<div class="fn"><b>${p.f.split("  ")[0]}</b>${p.f.includes("  ") ? "  " + p.f.split("  ")[1] : ""}</div><pre style="${p.small ? "font-size:22px" : ""}">${codeHtml(p.ls, n, P.api, hl)}</pre>`;
+      panesEl.append(d);
+    });
+  }
+}
+
+// ---------- score: computed from the replay ----------
+const fr = rt => F[idxAt(rt)].s;
+const floods = []; { const seen = new Set();
+  for (const f of F) for (const e of f.s.supervisor.events){ const k = e.t + e.text; if (seen.has(k)) continue; seen.add(k);
+    if (/flooded every CPU/.test(e.text)) floods.push([e.t - T0, null]);
+    if (/flood ended/.test(e.text) && floods.length) floods[floods.length-1][1] = e.t - T0; } }
+const missedIn = r => floods.reduce((a, [s, e]) => a + (fr((e ?? s + 5) + 1.0)[r].missed - fr(s - .15)[r].missed), 0);
+const SCORE = {safety: missedIn("safety"), twin: missedIn("twin")};
+window.__SCORE = SCORE;
+$("#sP").textContent = replay.platform;
+function score(t){
+  $("#score").style.opacity = vis(t, 92.4, 97.2, .35, .3);
+  $("#score .row").style.transform = `scale(${1 + .09*clamp((t - 92.4)/4.8)})`;
+  const u = out((t - 93.0)/1.6);
+  $("#sS").textContent = Math.round(SCORE.safety*u).toLocaleString("en-US");
+  $("#sT").textContent = Math.round(SCORE.twin*u).toLocaleString("en-US");
+}
+
+// ---------- end ----------
+function end(t){
+  const u = clamp((t - 97.4)/.6); $("#end").style.opacity = u;
+  $("#end h1").style.transform = `scale(${1.08 - .08*out(u)})`;
+  $("#end .links").style.opacity = clamp((t - 98.6)/.5);
+}
+
+// ---------- captions ----------
+const CAPS = []; for (const id of LAY.order) for (const l of SC[id].lines) CAPS.push({t: l.t, e: id === "end" ? DUR : l.t + l.dur + .25, s: l.cap || l.text});
+CAPS.forEach((c, i) => { const n = CAPS[i+1]; c.e = n ? Math.max(c.e, n.t - .12) : DUR; });
+function caption(t){ const c = CAPS.find(c => t >= c.t - .05 && t < c.e); const el = $("#capt");
+  el.style.opacity = c ? 1 : 0; el.textContent = c ? c.s : ""; }
+
+// ---------- attack chips ----------
+const ATK = {flood: ["ATTACK 1", "Flood every core · FIFO 30 · 5 s"], kill: ["ATTACK 2", "SIGKILL the AI planner"],
+  freeze: ["ATTACK 3", "SIGSTOP the AI planner · 3 s"], poison: ["ATTACK 4", "Feed it out-of-range joint targets"]};
+
+// ---------- sound cues ----------
+window.SFX = [
+  {t: .15, type: "alert"}, {t: 7.2, type: "whoosh"}, {t: 8.9, type: "stamp"}, {t: 13.6, type: "glitch"}, {t: 14.0, type: "success", x: 2},
+  {t: 15.6, type: "whoosh"}, {t: 20.6, type: "drop"}, {t: 23.2, type: "drop"}, {t: 26.4, type: "whoosh"}, {t: 26.8, type: "alert"},
+  {t: 33.4, type: "whoosh"}, {t: 43.2, type: "whoosh"}, {t: 44.0, type: "thud"}, {t: 44.4, type: "ding"},
+  {t: 52.8, type: "whoosh"}, {t: 53.4, type: "thud"}, {t: 57.6, type: "whoosh"}, {t: 58.8, type: "glitch"},
+  {t: 66.0, type: "whoosh"}, {t: 66.4, type: "type", x: 2.2}, {t: 75.4, type: "type", x: 2.2}, {t: 83.9, type: "type", x: 2.2},
+  {t: 92.4, type: "whoosh"}, {t: 93.0, type: "count"}, {t: 94.6, type: "chime"}, {t: 97.4, type: "final"},
+];
+window.MARKS = Object.fromEntries(LAY.order.map(id => [id, SC[id].t0]));
+
+// ---------- frame ----------
+const sceneAt = t => LAY.order.find(id => t >= SC[id].t0 && t < SC[id].t1) || "end";
+const CUTS = [26.4, 33.4, 43.2, 52.8, 57.6, 66.0];
+window.render = t => {
+  const id = sceneAt(t), sc = SC[id];
+  const rt = replayAt(id, t);
+  const dashOn = rt != null;
+  $("#cam").style.visibility = dashOn ? "visible" : "hidden";
+  if (dashOn){ showReplay(rt); applyCam(camAt(id, t), 0); }
+  // dashboard dimming
+  let dim = 0;
+  if (id === "why") dim = .8*vis(t, 7.5, 15.6, .4, .3);
+  if (id === "ladder") dim = .93*vis(t, 15.6, 26.4, .45, .35) + .55*(1 - clamp((t - 15.6)/.45))*(t < 16.05);
+  if (id === "end") dim = .9;
+  $("#dim").style.opacity = dim;
+  // hook
+  const hk = vis(t, .3, 7.0, .4, .35);
+  $("#hook").style.opacity = hk; $("#hookbg").style.opacity = hk;
+  $("#hook h1").style.transform = `translateY(${(1 - out((t - .3)/.6))*40}px)`;
+  why(t); ladder(t); code(t); score(t); end(t);
+  // attack chip
+  const a = ATK[id]; const ac = $("#atk");
+  if (a){ ac.innerHTML = `<span>${a[0]}</span>${a[1]}`; ac.style.opacity = vis(t, sc.t0 + .15, sc.t1, .3, .25); } else ac.style.opacity = 0;
+  // platform chip, whenever the dashboard plays
+  const pl = $("#plat"); pl.textContent = "replay recorded on: " + replay.platform;
+  pl.style.opacity = (id === "hook" || id === "flood" || id === "kill" || id === "freeze" || id === "poison" || id === "why") ? 1 : 0;
+  // restart highlight in the supervisor log
+  const ring = $("#ring");
+  if (id === "kill" && t > 44.3){
+    const li = [...D.querySelectorAll("#log li")].find(x => x.querySelector(".restart"));
+    if (li){ const r = toScreen((e => ({x: e.left, y: e.top, w: e.width, h: e.height}))(li.getBoundingClientRect()));
+      Object.assign(ring.style, {left: r.x - 10 + "px", top: r.y - 6 + "px", width: r.w + 20 + "px", height: r.h + 12 + "px", opacity: vis(t, 44.3, 52.8, .3, .3)}); }
+    else ring.style.opacity = 0;
+  } else ring.style.opacity = 0;
+  // dips at hard cuts
+  let dp = 0; for (const c of CUTS) dp = Math.max(dp, 1 - Math.abs(t - c)/.2);
+  $("#dip").style.opacity = clamp(dp);
+  caption(t);
+};
+window.render(0);
+document.fonts.ready.then(_ready);
+</script>
+</body>
+</html>

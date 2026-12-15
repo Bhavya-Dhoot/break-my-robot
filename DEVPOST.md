@@ -49,6 +49,7 @@ Determinism is a property of the whole system: priorities, pulses, IPC direction
 - Adaptive partitioning to cap the planner's CPU budget.
 
 ## Honest limits
+- **Status at submission:** the QNX 8.0 build has not yet been compiled against the real SDP. Its QNX code paths (`#ifdef __QNX__`) were only checked against stub headers. The replay page and the video were recorded on the **Linux dev build** of the same code (the `#else` fallback paths), and both say so on screen. A QNX recording will replace them once the SDP build runs.
 - The arm is simulated on QEMU, so the numbers are relative demo behaviour, not a QNX benchmark.
 - Stats start after a 1 s warm-up.
 

@@ -98,7 +98,7 @@ git add docs && git commit -m "QNX replay" && git push
 
 The page tries the live API first (same origin, or `?api=https://<tunnel>`). If that's offline, it plays `replay.json`. `?replay` forces replay mode. The footer shows which platform recorded it.
 
-> ⚠️ The `docs/replay.json` committed now was recorded on a **Linux dev host**, not QNX: the safety loop there misses deadlines because of VM noise and Linux RT throttling. **Re-record it on QNX before submitting.**
+> ⚠️ The `docs/replay.json` committed now, and the submission video, were recorded on a **Linux dev host**, not QNX: the safety loop there misses deadlines because of VM noise and Linux RT throttling. The QNX build has not yet been compiled against the real SDP 8.0 (its QNX paths were only checked against stub headers). A QNX recording will replace this one.
 
 ## Linux dev build (no QNX)
 
